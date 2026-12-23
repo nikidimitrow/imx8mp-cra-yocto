@@ -41,3 +41,11 @@ local_conf_header:
   disk-space: |
     # Delete each recipe's work files once it is built
     INHERIT += "rm_work"
+  missing-dtbs: |
+    # The machine lists these EVK device trees, but linux-fslc-imx 6.18
+    # does not have them. The board itself uses imx8mp-olimex.dtb.
+    KERNEL_DEVICETREE:remove = "\
+        freescale/imx8mp-evk-inmate.dtb \
+        freescale/imx8mp-evk-rpmsg-lpv.dtb \
+        freescale/imx8mp-evk-usdhc1-m2.dtb \
+    "
