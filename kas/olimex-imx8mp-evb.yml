@@ -32,6 +32,9 @@ repos:
 
 local_conf_header:
   nxp-eula: |
-    # Accept license forNXP: meta-freescale/EULA
+    # Accept license for NXP: meta-freescale/EULA
     # For the LPDDR4 training
     ACCEPT_FSL_EULA = "1"
+  disk-space: |
+    # Delete each recipe's work files once it is built
+    INHERIT += "rm_work"
