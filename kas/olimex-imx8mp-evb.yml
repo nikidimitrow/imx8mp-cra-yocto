@@ -1,0 +1,31 @@
+header:
+  version: 18
+
+machine: olimex-imx8mp-evb
+distro: nodistro
+target: core-image-minimal
+
+repos:
+  bitbake:
+    url: https://github.com/openembedded/bitbake
+    branch: "2.18"
+    commit: 6e260eb6ab1631607ea414d9ff8ede1155faa5d9
+    layers:
+      bitbake: disabled
+
+  openembedded-core:
+    url: https://github.com/openembedded/openembedded-core
+    branch: wrynose
+    commit: 85c7220a16f59fa95e741509a02da084691b2e51
+    layers:
+      meta:
+
+  meta-freescale:
+    url: https://github.com/Freescale/meta-freescale
+    branch: wrynose
+    commit: 452430e503048585c82f8608f7b0733938539b0f
+
+  meta-freescale-3rdparty:
+    url: https://github.com/Freescale/meta-freescale-3rdparty
+    branch: wrynose
+    commit: ed3804fe169804f9a3e8bce3ce7c4a58caa5c5fb

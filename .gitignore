@@ -1,0 +1,8 @@
+# Generation of the build
+/build/
+
+# Layers from kas
+/bitbake/
+/openembedded-core/
+/meta-freescale/
+/meta-freescale-3rdparty/
