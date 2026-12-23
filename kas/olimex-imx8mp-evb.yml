@@ -29,3 +29,9 @@ repos:
     url: https://github.com/Freescale/meta-freescale-3rdparty
     branch: wrynose
     commit: ed3804fe169804f9a3e8bce3ce7c4a58caa5c5fb
+
+local_conf_header:
+  nxp-eula: |
+    # Accept license forNXP: meta-freescale/EULA
+    # For the LPDDR4 training
+    ACCEPT_FSL_EULA = "1"
