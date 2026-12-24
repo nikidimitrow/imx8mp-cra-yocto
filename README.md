@@ -13,6 +13,7 @@ of the EU Cyber Resilience Act and IEC 62443-4-2.
 | :--- | :--- |
 | Build with pinned layers in a container | Done |
 | SPDX 3.0.1 SBOM for the whole image, with a check | Done |
+| Repeated from a clean clone: same files in the image | Done, on one machine |
 | First start on the board | Not started |
 | Hardware test bench | Not started |
 | Signed A/B updates (RAUC) | Planned |
@@ -36,8 +37,7 @@ Read it first.
     cd imx8mp-cra-yocto
     scripts/build.sh
 
-The first build takes hours. The SD card image is
-`build/tmp/deploy/images/olimex-imx8mp-evb/core-image-minimal-olimex-imx8mp-evb.rootfs.wic.gz`.
+The first build takes about 3 hours on 12 CPU threads with 32 GB of RAM, and the `build/` folder grows to about 33 GB. The SD card image is
 
 ## Contents
 
