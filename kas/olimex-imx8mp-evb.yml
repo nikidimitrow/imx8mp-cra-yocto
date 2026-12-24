@@ -49,3 +49,8 @@ local_conf_header:
         freescale/imx8mp-evk-rpmsg-lpv.dtb \
         freescale/imx8mp-evk-usdhc1-m2.dtb \
     "
+
+  boot-container: |
+    # u-boot-olimex does not build the boot container itself, so the
+    # imx-boot recipe has to do it. meta-freescale assumes otherwise.
+    UBOOT_PROVIDES_BOOT_CONTAINER:olimex-imx8mp-evb = "0"
