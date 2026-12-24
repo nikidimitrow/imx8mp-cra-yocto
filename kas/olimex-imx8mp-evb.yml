@@ -33,7 +33,7 @@ repos:
   meta-freescale-3rdparty:
     url: https://github.com/Freescale/meta-freescale-3rdparty
     branch: wrynose
-    commit: ed3804fe169804f9a3e8bce3ce7c4a58caa5c5fb
+    commit: 5b72773f49344ec62aa9393cd14899bb0ac4fc8a
 
   imx8mp-cra-yocto:
     layers:
