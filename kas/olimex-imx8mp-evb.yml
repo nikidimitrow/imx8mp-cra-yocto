@@ -3,7 +3,11 @@ header:
 
 machine: olimex-imx8mp-evb
 distro: nodistro
-target: core-image-minimal
+target:
+  - core-image-minimal
+  # The image SBOM leaves these out, see scripts/check-sbom.sh
+  - imx-boot:do_create_recipe_sbom
+  - virtual/kernel:do_create_recipe_sbom
 
 repos:
   bitbake:
