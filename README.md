@@ -34,8 +34,7 @@ Read it first.
 
     git clone https://github.com/nikidimitrow/imx8mp-cra-yocto
     cd imx8mp-cra-yocto
-    kas-container build kas/olimex-imx8mp-evb.yml
-    scripts/check-sbom.sh
+    scripts/build.sh
 
 The first build takes hours. The SD card image is
 `build/tmp/deploy/images/olimex-imx8mp-evb/core-image-minimal-olimex-imx8mp-evb.rootfs.wic.gz`.

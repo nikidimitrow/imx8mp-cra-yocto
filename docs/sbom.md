@@ -21,7 +21,7 @@ kas file also runs it for `imx-boot` and `virtual/kernel`.
 
 ## Check
 
-    kas-container build kas/olimex-imx8mp-evb.yml && scripts/check-sbom.sh
+      scripts/build.sh
 
 The script fails if a file is missing or is not SPDX 3.0, if an installed
 package is not described, or if a part of the boot chain or the kernel is not
