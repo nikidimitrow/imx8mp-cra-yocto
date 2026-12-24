@@ -54,3 +54,18 @@ local_conf_header:
     # u-boot-olimex does not build the boot container itself, so the
     # imx-boot recipe has to do it. meta-freescale assumes otherwise.
     UBOOT_PROVIDES_BOOT_CONTAINER:olimex-imx8mp-evb = "0"
+
+  no-m7-demos: |
+    # NXP example programs for the Cortex-M7 core. Not used here, and not
+    # described in any SBOM, so keep them out of the image.
+    WKS_FILE_DEPENDS:remove = "imx-m7-demos"
+    IMAGE_BOOT_FILES:remove = "\
+        mcore-demos/imx8mp_m7_TCM_hello_world.bin \
+        mcore-demos/imx8mp_m7_TCM_rpmsg_lite_pingpong_rtos_linux_remote.bin \
+        mcore-demos/imx8mp_m7_TCM_rpmsg_lite_str_echo_rtos.bin \
+        mcore-demos/imx8mp_m7_TCM_sai_low_power_audio.bin \
+        mcore-demos/imx8mp_m7_DDR_hello_world.bin \
+        mcore-demos/imx8mp_m7_DDR_rpmsg_lite_pingpong_rtos_linux_remote.bin \
+        mcore-demos/imx8mp_m7_DDR_rpmsg_lite_str_echo_rtos.bin \
+        mcore-demos/imx8mp_m7_DDR_sai_low_power_audio.bin \
+    "
