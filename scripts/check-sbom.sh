@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Check that the SBOMs together describe everything in the image:
 # the installed packages, the boot chain and the kernel.
 set -euo pipefail
