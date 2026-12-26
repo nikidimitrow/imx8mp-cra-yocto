@@ -91,3 +91,42 @@ allowed.
 | T17 | All | A known vulnerability in a component is not fixed | E | A1, A7 | P1, P2 |
 | T18 | B3, B4 | The attacker deletes or floods the log | R | A6 | P1, P3 |
 | T19 | B5 | A malicious component enters the image during the build | T | A1 | P6 |
+
+## Risk
+
+Rated for the product with its planned functions and no protection added.
+Risk = likelihood x impact. The numbers are our own judgement, used to set
+priorities. They are not measurements.
+
+| Value | Likelihood | Impact |
+| :--- | :--- | :--- |
+| 1 | Needs rare access, skill or luck | Short interruption, recovers on its own |
+| 2 | Simple means, but needs access or an account first | One device or its data |
+| 3 | Can happen at any time, often automated | Full control over a device, or many devices |
+
+High = 6 to 9, medium = 3 to 4, low = 1 to 2.
+
+| ID | Likelihood | Impact | Risk | Level | Reason |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| T5 | 3 | 3 | 9 | High | Malware tries common passwords automatically |
+| T7 | 3 | 3 | 9 | High | Malware scans the network for open services |
+| T17 | 3 | 3 | 9 | High | New vulnerabilities appear all the time and affect every device |
+| T1 | 2 | 3 | 6 | High | Needs an infected machine, then code runs in the device |
+| T9 | 2 | 3 | 6 | High | Needs a way to deliver the package |
+| T11 | 2 | 3 | 6 | High | Old packages are genuine and easy to find |
+| T12 | 3 | 2 | 6 | High | Power fails in every factory, and repair needs a visit |
+| T13 | 2 | 3 | 6 | High | Changing the card takes minutes |
+| T14 | 2 | 3 | 6 | High | The connectors are on the board |
+| T2 | 2 | 2 | 4 | Medium | Many protocols do not identify the sender |
+| T3 | 2 | 2 | 4 | Medium | Needs control over the network path |
+| T4 | 2 | 2 | 4 | Medium | Needs control over the network path |
+| T6 | 2 | 2 | 4 | Medium | Needs an account |
+| T15 | 2 | 2 | 4 | Medium | Needs the device itself |
+| T16 | 2 | 2 | 4 | Medium | Every device is discarded one day |
+| T18 | 2 | 2 | 4 | Medium | Usually follows another successful attack |
+| T10 | 1 | 3 | 3 | Medium | Unlikely, but affects every device |
+| T19 | 1 | 3 | 3 | Medium | Unlikely, but affects every device |
+| T8 | 2 | 1 | 2 | Low | Data collection continues after the flood ends |
+
+T10 and T19 are handled as high: a single success reaches every device, and
+multiplication hides that.
