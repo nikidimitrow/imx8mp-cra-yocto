@@ -50,3 +50,44 @@ flowchart LR
 | B4 | Remote maintenance | The account or the computer used can be stolen |
 | B5 | Updates | The package travels through systems we do not control |
 | B6 | Physical access | A cabinet lock delays an attacker but does not stop one |
+## Attackers
+
+| ID | Attacker | What they can do |
+| :--- | :--- | :--- |
+| P1 | Malware already in the factory network | Scans and attacks everything it can reach, without a person behind it |
+| P2 | Outsider on the internet | Controls the network path or the customer server |
+| P3 | Person with an account | Technician or remote support who misuses it, or whose account was stolen |
+| P4 | Visitor at an open cabinet | A few minutes with the board and its connectors |
+| P5 | Owner of a stolen or discarded device | Unlimited time in a workshop, with simple tools |
+| P6 | Supplier of a component, or an intruder in our build | Changes the software before it is signed |
+
+Phase 1 aims at SL 2 of IEC 62443: deliberate attacks with simple means. Fault
+injection and side-channel attacks on the chip are left for phase 2.
+
+## Threats
+
+STRIDE: S = false identity, T = change of data or code, R = denying or hiding
+an action, I = leaked information, D = loss of service, E = more rights than
+allowed.
+
+| ID | Boundary | Threat | STRIDE | Assets | Attacker |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| T1 | B1 | Malformed data from a machine crashes the collector or runs code in it | D, E | A1, A4, A7 | P1 |
+| T2 | B1 | False measurements are sent in the name of a machine | S | A4 | P1 |
+| T3 | B2 | A false server receives the data or sends settings | S, I | A4, A5 | P2 |
+| T4 | B2 | Data is read or changed on the way to the server | T, I | A4 | P2 |
+| T5 | B3, B4 | Login with a default, weak or stolen password | S, E | A1, A5 | P1, P2, P3 |
+| T6 | B3, B4 | A user does more than their role allows | E | A1, A5 | P3 |
+| T7 | B1, B4 | A vulnerable network service on the device is attacked | E | A1, A7 | P1, P2 |
+| T8 | B1 | A flood of traffic stops the data collection | D | A4 | P1 |
+| T9 | B5 | A false or modified update is installed | T | A1 | P2, P3 |
+| T10 | B5 | The update signing key is stolen | S, T | A1, A2 | P6 |
+| T11 | B5 | An old version with a known vulnerability is installed | T, E | A1 | P2, P3 |
+| T12 | B5 | Power fails during an update and the device no longer starts | D | A1, A4 | Accident |
+| T13 | B6 | The device starts changed software from the card | T, E | A1 | P4, P5 |
+| T14 | B6 | UART or JTAG gives control over the device | E | A1, A3 | P4, P5 |
+| T15 | B6 | The storage is read in a workshop | I | A3, A4, A5 | P5 |
+| T16 | B6 | A discarded device still holds data and keys | I | A3, A4, A5 | P5 |
+| T17 | All | A known vulnerability in a component is not fixed | E | A1, A7 | P1, P2 |
+| T18 | B3, B4 | The attacker deletes or floods the log | R | A6 | P1, P3 |
+| T19 | B5 | A malicious component enters the image during the build | T | A1 | P6 |
