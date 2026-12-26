@@ -130,3 +130,49 @@ High = 6 to 9, medium = 3 to 4, low = 1 to 2.
 
 T10 and T19 are handled as high: a single success reaches every device, and
 multiplication hides that.
+
+## Protection
+
+Stages: S1 build and SBOM, S3 updates, S4 file system and hardening, S5 secure
+boot, S6 power-cut test, S7 network and access, S8 logging and load test, S9
+vulnerability handling. Only S1 is done. The rest is planned.
+
+| ID | Risk | Protection | Stage | How it is tested |
+| :--- | :--- | :--- | :--- | :--- |
+| T5 | 9 | No default password, keys instead of passwords, lockout after failed logins | S4, S7 | Common passwords and repeated failures are refused |
+| T7 | 9 | Only needed services, packet filter that blocks by default, isolated services | S4, S7 | Port scan from the factory side shows only the expected ports |
+| T17 | 9 | SBOM, regular CVE check, signed security update | S1, S3, S9 | One known vulnerability is taken from report to installed fix |
+| T1 | 6 | Isolated collector with few rights, robust input checks | S7, S8 | Fuzzing of the inputs without a crash |
+| T9 | 6 | Update accepted only with our signature | S3 | Unsigned and changed packages are refused |
+| T11 | 6 | Version check that refuses older updates | S3 | A genuine older package is refused |
+| T12 | 6 | Two copies of the system, return to the working one | S3, S6 | At least 1000 power cuts without a dead device |
+| T13 | 6 | Secure boot and verified root file system | S4, S5 | A changed kernel and a changed file system block are refused |
+| T14 | 6 | Locked U-Boot console, JTAG disabled in the chip | S5 | No access through UART or JTAG on the closed module |
+| T2 | 4 | Only known machines are allowed by the packet filter | S7 | Data from an unknown address is refused |
+| T3 | 4 | Mutual TLS, server certificate is checked | S7 | A server with a wrong certificate is refused |
+| T4 | 4 | TLS 1.3 encryption | S7 | Captured traffic shows no readable data |
+| T6 | 4 | Separate roles with the fewest rights needed | S7 | Each role is refused the actions of the others |
+| T15 | 4 | Encrypted data partition, key bound to the chip | S4, S5 | The storage is unreadable in another device |
+| T16 | 4 | Command that erases the key and the data | S4 | Old data cannot be read after erasing |
+| T18 | 4 | Protected log with a size limit, copy sent to the server | S8 | Flooding and deleting the log leaves the copy intact |
+| T10 | 3 | Signing key in a hardware token, procedure for replacing it | S3 | The key cannot be exported; the device accepts a replacement key |
+| T19 | 3 | Pinned sources and build container, repeated clean build | S1 | Two builds give the same files |
+| T8 | 2 | Limits for traffic and resources, watchdog | S8 | The collector recovers after a flood |
+
+## Accepted risks
+
+- **False measurements from a known machine (T2).** The packet filter checks the
+  address, not the machine. An address can be copied. The customer should keep
+  the machines in a separate network.
+- **Opening the device (T13, T14).** The board has no enclosure that shows or
+  resists opening, so EDR 3.11 of IEC 62443-4-2 is not met.
+- **Attacks on the chip itself.** Fault injection and side channels are studied
+  in phase 2.
+- **Repeated build (T19).** It was done on one machine only. A fault in that
+  machine would not be noticed.
+
+## Open question
+
+Remote maintenance (B4) has no design yet. The rules so far: off by default,
+opened only by the device, separate account for each person, every session in the
+log. To be decided before S7.
