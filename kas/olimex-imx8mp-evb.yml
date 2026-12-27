@@ -74,3 +74,9 @@ local_conf_header:
         mcore-demos/imx8mp_m7_DDR_rpmsg_lite_str_echo_rtos.bin \
         mcore-demos/imx8mp_m7_DDR_sai_low_power_audio.bin \
     "
+
+  cve-names: |
+    # Names and versions as the CVE databases know them. Without this the
+    # CVE check finds nothing for these recipes.
+    CVE_PRODUCT:pn-u-boot-olimex = "u-boot:u-boot denx:u-boot"
+    CVE_VERSION:pn-optee-os = "4.10.0"
