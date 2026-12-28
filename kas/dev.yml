@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+# Development image with a root login. Never use it in a product.
+# Use together with the main file: kas/olimex-imx8mp-evb.yml:kas/dev.yml
+header:
+  version: 18
+
+target: cra-image-dev
