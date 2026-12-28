@@ -19,6 +19,9 @@ of the EU Cyber Resilience Act and IEC 62443-4-2.
 | Signed A/B updates (RAUC) | Planned |
 | Read-only root file system (dm-verity), encrypted data | Planned |
 | Secure Boot (HABv4) | Planned |
+| [CRA classification](docs/cra-classification.md) and [threat model](docs/threat-model.md) | First version |
+| [Security baseline](docs/baseline.md) before hardening | Done, files only |
+| CVE check and [first review](docs/cve-review.md) | Done, data of 27 December 2026 |
 
 Any statement about the CRA or IEC 62443 in this repository is a self
 assessment, not a certification.
