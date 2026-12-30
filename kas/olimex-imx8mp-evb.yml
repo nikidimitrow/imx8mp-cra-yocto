@@ -28,7 +28,7 @@ repos:
   meta-freescale:
     url: https://github.com/Freescale/meta-freescale
     branch: wrynose
-    commit: 452430e503048585c82f8608f7b0733938539b0f
+    commit: 672662020715030ed5f6f2bf4519cb42598ac13b
 
   meta-freescale-3rdparty:
     url: https://github.com/Freescale/meta-freescale-3rdparty
@@ -79,4 +79,4 @@ local_conf_header:
     # Names and versions as the CVE databases know them. Without this the
     # CVE check finds nothing for these recipes.
     CVE_PRODUCT:pn-u-boot-olimex = "u-boot:u-boot denx:u-boot"
-    CVE_VERSION:pn-optee-os = "4.10.0"
+    CVE_VERSION:pn-optee-os = "4.11.0"

@@ -32,10 +32,8 @@ The key of the encrypted data partition is a separate question.
 ## Before it is used
 
 - **The fix for CVE-2026-33317.** It concerns versions 3.13.0 to 4.10.0. The
-  source used here is NXP's 4.10.0 and does not have the three fixes (99f40897,
-  checked on 29 December 2026). NXP's 4.11.0 has them (7fdd331b). It came into
-  the `wrynose` branch of `meta-freescale` on 24 December 2026, two days after
-  the commit pinned here. Moving that pin brings the fix.
+  source used here is NXP's 4.11.0 and has the three fixes (7fdd331b, checked on
+  30 December 2026). It came with a newer commit of `meta-freescale`.
 - **A real root key.** If the driver for the crypto block of the chip is off,
   OP-TEE encrypts with a key of zeros, the same in every device. In NXP's 4.10.0
   and 4.11.0 the driver is on, in 4.11.0 of the project itself it is off
