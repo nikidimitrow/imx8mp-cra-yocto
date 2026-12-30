@@ -22,6 +22,7 @@ of the EU Cyber Resilience Act and IEC 62443-4-2.
 | [CRA classification](docs/cra-classification.md) and [threat model](docs/threat-model.md) | First version |
 | [Security baseline](docs/baseline.md) before hardening | Done, files only |
 | CVE check and [first review](docs/cve-review.md) | Done, data of 27 December 2026 |
+| [Decision records](docs/decisions/README.md) | Six, first version |
 
 Any statement about the CRA or IEC 62443 in this repository is a self
 assessment, not a certification.
@@ -41,6 +42,7 @@ Read it first.
     scripts/build.sh
 
 The first build takes about 3 hours on 12 CPU threads with 32 GB of RAM, and the `build/` folder grows to about 33 GB. The SD card image is
+`build/tmp/deploy/images/olimex-imx8mp-evb/core-image-minimal-olimex-imx8mp-evb.rootfs.wic.gz`.
 
 ## Contents
 
@@ -49,7 +51,7 @@ The first build takes about 3 hours on 12 CPU threads with 32 GB of RAM, and the
 | `kas/` | Build description: layers, exact commits, board, settings |
 | `meta-cra/` | Yocto layer with the changes made by this project |
 | `scripts/` | Checks |
-| `docs/` | Notes and evidence, see [SBOM](docs/sbom.md) |
+| `docs/` | Notes and evidence, see [SBOM](docs/sbom.md) and [decisions](docs/decisions/README.md) |
 
 ## Licence
 

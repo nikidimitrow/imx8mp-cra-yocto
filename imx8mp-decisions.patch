@@ -1,0 +1,519 @@
+diff --git a/README.md b/README.md
+index a80044b..5cf11b2 100644
+--- a/README.md
++++ b/README.md
+@@ -22,6 +22,7 @@ of the EU Cyber Resilience Act and IEC 62443-4-2.
+ | [CRA classification](docs/cra-classification.md) and [threat model](docs/threat-model.md) | First version |
+ | [Security baseline](docs/baseline.md) before hardening | Done, files only |
+ | CVE check and [first review](docs/cve-review.md) | Done, data of 27 December 2026 |
++| [Decision records](docs/decisions/README.md) | Six, first version |
+ 
+ Any statement about the CRA or IEC 62443 in this repository is a self
+ assessment, not a certification.
+@@ -41,6 +42,7 @@ Read it first.
+     scripts/build.sh
+ 
+ The first build takes about 3 hours on 12 CPU threads with 32 GB of RAM, and the `build/` folder grows to about 33 GB. The SD card image is
++`build/tmp/deploy/images/olimex-imx8mp-evb/core-image-minimal-olimex-imx8mp-evb.rootfs.wic.gz`.
+ 
+ ## Contents
+ 
+@@ -49,7 +51,7 @@ The first build takes about 3 hours on 12 CPU threads with 32 GB of RAM, and the
+ | `kas/` | Build description: layers, exact commits, board, settings |
+ | `meta-cra/` | Yocto layer with the changes made by this project |
+ | `scripts/` | Checks |
+-| `docs/` | Notes and evidence, see [SBOM](docs/sbom.md) |
++| `docs/` | Notes and evidence, see [SBOM](docs/sbom.md) and [decisions](docs/decisions/README.md) |
+ 
+ ## Licence
+ 
+diff --git a/docs/decisions/0001-base-system.md b/docs/decisions/0001-base-system.md
+new file mode 100644
+index 0000000..32ab647
+--- /dev/null
++++ b/docs/decisions/0001-base-system.md
+@@ -0,0 +1,56 @@
++# 0001: Yocto 6.0, with every source pinned
++
++Status: decided, built. Written on 29 December 2026. Threats: T17, T19.
++Stage: S1.
++
++## Question
++
++Which Linux does the product start from, and who decides when it changes? The
++answer fixes who delivers security fixes and until when, how the list of
++components is made, and how much has to be written for this board.
++
++## Decision
++
++Yocto 6.0 (Wrynose). Every layer is pinned to a commit and the build container
++to a digest. Nothing changes until someone moves a pin.
++
++## Options compared
++
++| Option | For | Against |
++| :--- | :--- | :--- |
++| **Yocto 6.0** | Fixes until April 2030. Has this board. Writes an SPDX 3.0 SBOM by default and can check it for CVEs | New. The boot loader recipe for this board did not build and had to be [fixed](https://github.com/Freescale/meta-freescale-3rdparty/pull/395) first. The RAUC layer does not name 6.0 as supported yet, not even in its branch for it |
++| Yocto 5.0 | Has this board. In use since April 2024 | Fixes only until April 2028. SPDX 2.2 by default. Its RAUC layer does not cover this board |
++| Debian | Security fixes arrive ready made | The boot chain and the kernel for this board would still have to be built, tracked and described separately |
++| Buildroot | One simple tree without layers | No configuration for this board, only for the evaluation board of NXP |
++
++## What it costs
++
++- **Fixes do not arrive by themselves.** Someone has to move the pins, build and
++  test again. The CVE check uses the newest data on every run, so it shows when
++  that is needed.
++- **The support ends before that of a product would.** The CRA asks for at least
++  five years. A product sold in December 2027, when the CRA applies in full,
++  needs fixes until December 2032, and Yocto 6.0 ends in April 2030. At least
++  one move to a later release has to be planned, with all tests repeated. That
++  is one more reason to automate them.
++- **Long builds.** The first one takes about 3 hours and 33 GB.
++
++## What is proved
++
++The build was repeated from a clean clone and gave the same files in the image,
++on one machine. The [SBOM](../sbom.md) covers the whole image, and the
++[first CVE review](../cve-review.md) is done.
++
++## Look at it again when
++
++- A later long-term release has this board.
++- A component of the image gets no more fixes in Yocto 6.0.
++
++## Sources
++
++- [Yocto Project releases](https://wiki.yoctoproject.org/wiki/Releases)
++- Regulation (EU) 2024/2847, Article 13(8) and Article 71
++- OpenEmbedded-Core, `create-spdx.bbclass` in `wrynose` and `scarthgap`
++- [meta-rauc-community](https://github.com/rauc/meta-rauc-community),
++  `meta-rauc-nxp` in `wrynose` (0130875) and `scarthgap`
++- [Buildroot](https://github.com/buildroot/buildroot), `configs/` (976116a)
+diff --git a/docs/decisions/0002-updates.md b/docs/decisions/0002-updates.md
+new file mode 100644
+index 0000000..23ae326
+--- /dev/null
++++ b/docs/decisions/0002-updates.md
+@@ -0,0 +1,83 @@
++# 0002: Updates replace the whole system, in two copies
++
++Status: decided, not built. Written on 29 December 2026. Threats: T9, T10, T11,
++T12, T17. Stage: S3.
++
++## Question
++
++The device stands in a locked cabinet, and a repair needs a visit. How does it
++get a new version so that neither a power cut nor a bad version leaves it dead?
++
++## Decision
++
++RAUC with two complete copies of the system. Each copy has its own kernel and
++its own root file system. An update writes the copy that is not running. If the
++new copy does not start, the device goes back to the other one.
++
++The kernel has to change together with the root file system. The signed kernel
++image will carry the hash of the root file system that it may start. So the two
++copies cannot share it, and it cannot lie inside that file system either.
++
++Packages are signed with a key made for this project and kept in a hardware
++token.
++
++## Options compared
++
++| Option | For | Against |
++| :--- | :--- | :--- |
++| **RAUC, two copies with the kernel** | A power cut leaves the running copy untouched. Kernel fixes reach the device. The community layer knows this board | Twice the storage. The layer has to change, see below |
++| RAUC as in the layer, two copies of the root file system only | Works with little change | The kernel lies in a shared partition, and an update never replaces it |
++| SWUpdate, two copies | Signed packages and version limits as well | No layer for this board was found, so more would have to be written |
++| Mender | Two copies, and a server for many devices | Its guide keeps the kernel inside the root file system. A kernel image with the hash of that file system cannot be there |
++| Packages on the running system | Small downloads | A power cut can leave a mix of versions, and one SBOM no longer describes every device |
++
++## Changes to the community layer
++
++`meta-rauc-nxp` is an example, and it says so. Four things have to change:
++
++1. The kernel moves from the shared partition into the two copies.
++2. The start script and the settings of the environment exist for `u-boot-imx`
++   and `u-boot-fslc`. This board uses `u-boot-olimex` and needs its own.
++3. The environment of U-Boot gets a second copy. It is written at every start,
++   and a power cut at that moment can damage the only one.
++4. Packages are signed with the public example keys of RAUC. They are replaced
++   before the first package is made.
++
++## What it costs
++
++- Twice the storage for the system.
++- Every package holds the whole system, also for a small fix.
++- An older package can be refused (`min-bundle-version`), but only while it is
++  being installed. What already lies in the storage is not checked, see
++  [0003](0003-choice-of-copy.md).
++
++## Open question
++
++The boot loader lies outside the two copies, so these updates do not reach it.
++The first CVE review found 20 open entries for U-Boot. There has to be a way to
++replace it, and it has no second copy to go back to. To be decided before S5.
++
++## How it will be tested
++
++- Unsigned, changed and older packages are refused.
++- After a change of keys the device accepts the new one and refuses the old one.
++- At least 1000 power cuts in each weak moment without a dead device, see
++  [0006](0006-power-cuts.md).
++- One known vulnerability in the kernel is taken from report to installed fix.
++  That also shows that the kernel is replaced.
++
++## Look at it again when
++
++- Two copies do not fit in the storage.
++- Packages have to go over a slow link. RAUC can then load only the parts that
++  changed.
++
++## Sources
++
++- [RAUC documentation](https://rauc.readthedocs.io/en/latest/), chapters
++  Reference, Integration and Advanced Topics
++- [meta-rauc-community](https://github.com/rauc/meta-rauc-community),
++  `meta-rauc-nxp` in `wrynose` (0130875)
++- [SWUpdate documentation](https://sbabic.github.io/swupdate/) and
++  `meta-swupdate-boards` (7df6032)
++- [Mender documentation](https://docs.mender.io/), partition layout for Yocto
+diff --git a/docs/decisions/0003-choice-of-copy.md b/docs/decisions/0003-choice-of-copy.md
+new file mode 100644
+index 0000000..3551d94
+--- /dev/null
++++ b/docs/decisions/0003-choice-of-copy.md
+@@ -0,0 +1,79 @@
++# 0003: The boot loader chooses the copy to start, not a script
++
++Status: decided, not built. Written on 29 December 2026. Threats: T11, T13, T14.
++Stage: S3 and S5.
++
++## Question
++
++With two copies of the system ([0002](0002-updates.md)) something has to choose
++one at every start and count the attempts. In the community layer this is
++`boot.scr`, a script without a signature in a shared partition. It also writes
++the kernel command line.
++
++Secure Boot checks the boot loader, and the boot loader checks the kernel. A
++script between them that nobody checks can decide which root file system is used
++and with which settings. The signatures around it are then worth little.
++
++## Decision
++
++- The choice moves into the boot loader (`CONFIG_BOOTCOMMAND`), which Secure
++  Boot checks. There is no script.
++- From the stored environment U-Boot takes only the variables for the choice:
++  `BOOT_ORDER`, `BOOT_A_LEFT` and `BOOT_B_LEFT` (`CONFIG_ENV_WRITEABLE_LIST`).
++  RAUC can still switch copies from Linux.
++- The signed code sets the kernel command line at every start.
++
++S3 still uses the script, so that updates can be tested early. S5 removes it.
++
++## Options compared
++
++| Option | For | Against |
++| :--- | :--- | :--- |
++| **Code in the signed boot loader** | One signature covers it. RAUC works as before | Other rules need a new boot loader, and that has no second copy |
++| `boot.scr`, as in the layer | Ready, and easy to change | Whoever can write to the card changes the command line |
++| A signed script | The rules can change without a new boot loader | Both copies share it, so a power cut while it is replaced can leave none |
++| RAUC support in U-Boot 2025.10 and later | Choice and counting are in the boot loader already | This board uses 2024.04. Up to 2026.10 it still runs a script from the copy, and that would need a signature too |
++| barebox | The choice and a protected store for it are built in, and RAUC supports it | Not ported to this board |
++
++## Before it protects anything
++
++U-Boot for this board is version 2024.04 from a branch of NXP. Before 2026.04
++the signature check of a kernel image can be bypassed (CVE-2026-46728). The
++source used here does not have the fix (e3219a5a, checked on 29 December 2026).
++Either the fix is ported or the version is raised. A kernel image prepared for
++this fault must be refused before Secure Boot counts as done.
++
++## What stays open
++
++Nothing checks the version at start. Whoever can write to the storage can put an
++older system there. Its signature is genuine, so it starts, with its known
++vulnerabilities (T11). The version check of RAUC does not help, because nothing
++is installed through RAUC.
++
++This needs a version counter that cannot be turned back, for example in fuses or
++in the protected area of an eMMC. To be decided before S5.
++
++## How it will be tested
++
++- A changed kernel and a changed block of the root file system are refused.
++- A changed command line in the stored environment has no effect.
++- After a power cut while the environment is saved the device still starts, see
++  [0006](0006-power-cuts.md).
++
++## Look at it again when
++
++- U-Boot 2027.01 is released. Its candidate rc5 can start the chosen copy with a
++  built-in command instead of a script (`CONFIG_BOOTMETH_RAUC_BOOTCMD`), for the
++  same reason as here. A move to it would bring the signature fix as well and
++  save own code. This board would have to be ported to it first.
++
++## Sources
++
++- [meta-rauc-community](https://github.com/rauc/meta-rauc-community),
++  `boot.cmd` in `meta-rauc-nxp` (0130875)
++- U-Boot 2024.04, `env/Kconfig` and `env/flags.c`
++- [RAUC support in U-Boot](https://docs.u-boot.org/en/latest/develop/bootstd/rauc.html)
++- [CVE-2026-46728](https://nvd.nist.gov/vuln/detail/CVE-2026-46728) and its
++  [fix](https://github.com/u-boot/u-boot/commit/2092322b31cc8b1f8c9e2e238d1043ae0637b241)
++- [barebox](https://github.com/barebox/barebox), `Documentation/user/state.rst`
++  and `arch/arm/boards/` (1791be3)
+diff --git a/docs/decisions/0004-device-key.md b/docs/decisions/0004-device-key.md
+new file mode 100644
+index 0000000..1363f6b
+--- /dev/null
++++ b/docs/decisions/0004-device-key.md
+@@ -0,0 +1,64 @@
++# 0004: OP-TEE keeps the device key, behind PKCS#11
++
++Status: proposal, to be decided before S7. Written on 29 December 2026.
++Threats: T14, T15, T16.
++
++## Question
++
++The device proves who it is with a private key (asset A3). The key must not
++leave the device, and a copy of the storage must be useless in another one.
++Where is it kept?
++
++The key of the encrypted data partition is a separate question.
++
++## Proposal
++
++1. Programs use the key only through PKCS#11. What is behind it can then change
++   without changing them.
++2. The first version uses the PKCS#11 module of OP-TEE. OP-TEE runs on the main
++   chip and is already part of the boot chain.
++3. A TPM 2.0 follows if the target becomes SL 3, or if the server has to check
++   what the device has started.
++
++## Options compared
++
++| Option | For | Against |
++| :--- | :--- | :--- |
++| **OP-TEE on the main chip** | No extra part and nothing to unplug. Stored keys are encrypted with a key of the chip | The protection is software. CVE-2026-33317 was a fault in this very module. Without RPMB, stored data can be put back to an older state |
++| TPM 2.0 | The key stays in a chip made for this. Standard interface. Can record what was started | On this board it would sit on a connector. Whoever opens the cabinet can take it, and the identity with it, unless its use is tied to that record |
++| Secure element, for example NXP SE050 | The key stays in a separate chip | On a connector as well, and the software comes from one vendor |
++| A file in the encrypted partition | Simplest | The key is in the memory of Linux. One fault in a service can be enough to copy it |
++
++## Before it is used
++
++- **The fix for CVE-2026-33317.** It concerns versions 3.13.0 to 4.10.0. The
++  source used here is NXP's 4.10.0 and does not have the three fixes (99f40897,
++  checked on 29 December 2026). Version 4.11.0 of October 2026 has them.
++- **A real root key.** If the driver for the crypto block of the chip is off,
++  OP-TEE encrypts with a key of zeros, the same in every device. In NXP's 4.10.0
++  the driver is on, in 4.11.0 of the project itself it is off
++  (`CFG_NXP_CAAM`). So the move that brings the fix can quietly remove the
++  protection. With `CFG_INSECURE=n` such a build should fail. To be tried.
++- **A closed chip.** On an open one the crypto block uses a fixed test key, see
++  [0005](0005-closed-module.md).
++
++## How it will be tested
++
++- The private key cannot be read through PKCS#11.
++- A copy of the storage in another device cannot use the key.
++- After the erase command the key is gone.
++
++## Look at it again when
++
++- The target becomes SL 3. IEC 62443-4-2 then asks for authenticators that are
++  protected by hardware (CR 1.5 RE(1)).
++- A product gets its own board, where a TPM can be soldered on.
++
++## Sources
++
++- [Trusted keys in the Linux kernel](https://docs.kernel.org/security/keys/trusted-encrypted.html)
++- [OP-TEE documentation](https://optee.readthedocs.io/en/latest/), Secure
++  Storage and PKCS#11
++- OP-TEE, `core/kernel/otp_stubs.c`, `mk/config.mk` and
++  `core/arch/arm/plat-imx/conf.mk`, in 4.11.0 and in NXP's 4.10.0
++- [CVE-2026-33317](https://nvd.nist.gov/vuln/detail/CVE-2026-33317)
+diff --git a/docs/decisions/0005-closed-module.md b/docs/decisions/0005-closed-module.md
+new file mode 100644
+index 0000000..4234ee1
+--- /dev/null
++++ b/docs/decisions/0005-closed-module.md
+@@ -0,0 +1,72 @@
++# 0005: One module stays open, the other is closed for good
++
++Status: decided, not done. Written on 29 December 2026. Threats: T13, T14, T15.
++Stage: S4 and S5.
++
++## Question
++
++Secure Boot on this chip is switched on with fuses. A fuse is burned once. From
++then on the chip starts only signed software, and a mistake cannot be taken
++back. How can this be developed, and how can it be proved?
++
++## Decision
++
++Two modules of the same type on one carrier board.
++
++- **The open module** is for development and for a rehearsal of every step. The
++  signed chain has to start on it without a single error reported by the boot
++  ROM (`hab_status`).
++- **The closed module** is used only after that. First the hash of the keys,
++  then the fuse that closes the chip. JTAG is switched off last, when the signed
++  chain has started on the closed chip.
++
++A statement about protection counts only if it was tested on the closed module.
++The open one shows that things work, not that they protect.
++
++## Why the open module proves nothing
++
++- It also starts software without a signature.
++- Its crypto block uses a fixed test key instead of the key of the chip.
++  Encrypted data is then not tied to one device.
++- JTAG is open. The mode with a password does not work on this chip (NXP erratum
++  ERR052318), so the only choices are open and off.
++
++## Options compared
++
++| Option | For | Against |
++| :--- | :--- | :--- |
++| **Two modules, one closed** | Every step is rehearsed. The protection is tested on real hardware | A second module, and a mistake with the fuses costs it |
++| One module, never closed | No risk | Secure Boot, the encryption key and JTAG cannot be proved |
++| One module, closed at the end | Cheaper | No way back to development, and one mistake stops the project |
++
++## What it costs
++
++- The closed module can never go back to unsigned software or to JTAG.
++- With the key of the chip in use, data encrypted before becomes unreadable. The
++  data partition is made again and the tests of S4 are repeated.
++- Without the signing keys the closed module can never get another boot loader.
++  They need a backup that is not in the build machine.
++
++## How it will be tested
++
++On the closed module:
++
++- A changed boot loader, a changed kernel and a changed block of the root file
++  system are refused.
++- There is no access through UART or JTAG.
++- The storage is unreadable in another device.
++
++The signature check of U-Boot has to be repaired first, see
++[0003](0003-choice-of-copy.md).
++
++## Look at it again when
++
++- Fault injection starts. It needs a closed module that may be destroyed.
++
++## Sources
++
++- U-Boot 2024.04, `doc/imx/habv4/guides/`
++- [Trusted keys in the Linux kernel](https://docs.kernel.org/security/keys/trusted-encrypted.html),
++  section on CAAM
++- [NXP AN4686](https://docs.nxp.com/bundle/AN4686/page/topics/secure_jtag.html),
++  Secure JTAG
+diff --git a/docs/decisions/0006-power-cuts.md b/docs/decisions/0006-power-cuts.md
+new file mode 100644
+index 0000000..b682740
+--- /dev/null
++++ b/docs/decisions/0006-power-cuts.md
+@@ -0,0 +1,70 @@
++# 0006: Each weak moment gets its own power-cut campaign
++
++Status: decided. The bench is proved and simulated, not wired to a board yet.
++Written on 29 December 2026. Threat: T12. Stage: S6.
++
++## Question
++
++A power cut during an update must not leave a dead device. How many cuts are
++enough to believe that, and when should they come?
++
++## Decision
++
++Four campaigns instead of one long random test. The first three have at least
++1000 cuts each.
++
++| Campaign | When the power goes |
++| :--- | :--- |
++| Update | While RAUC writes the other copy |
++| Environment | While U-Boot saves its environment |
++| Start | From switching on until the system is up |
++| Series | In seven starts in a row, before any of them is complete |
++
++An FPGA board switches the power. Its design and its limits are in
++[fpga-safety-monitor/bench](https://github.com/nikidimitrow/fpga-safety-monitor/tree/develop/bench).
++
++## Why not one long random test
++
++- **A number holds only for cuts of the same kind.** 1000 cuts without a failure
++  mean, with 95 % confidence, that fewer than 0.30 % of such cuts stop the
++  device. After 100 cuts it is 3 %.
++- **Short moments are missed.** If U-Boot writes for 10 ms and the cuts are
++  spread over 30 s, one cut in 3000 hits the write. A test of 1000 cuts misses
++  it completely in 7 of 10 cases.
++- **Single cuts never use up the attempts.** RAUC gives each copy three, and a
++  complete start gives them back. Six interrupted starts in a row use up both
++  copies, and the seventh finds none left. Only a series shows what happens
++  then.
++
++## Options compared
++
++| Option | For | Against |
++| :--- | :--- | :--- |
++| **FPGA board** | The moment is set to the microsecond and can be repeated. A cut counts only when the 3.3 V have been gone for half a second | Needs wiring, and had to be tested itself |
++| USB relay | Cheap, and Labgrid can drive it | The moment depends on the PC and the relay, so a short write is hard to hit |
++| By hand | Nothing to build | Cannot be counted or repeated |
++
++The relay is the fallback if the FPGA board is not ready in time. It is enough
++for the update and the series. The environment would need many more cuts with it,
++because the moment varies.
++
++## What it does not show
++
++- The bench switches 5 V on and off and makes short dips. A supply that sags and
++  stays low is another test and needs an adjustable supply.
++- The result holds for one board with one storage. Another card can behave
++  differently.
++
++## Look at it again when
++
++- A cut stops the device. Its moment becomes a campaign of its own.
++- The storage or the boot loader changes.
++
++## Sources
++
++- [RAUC documentation](https://rauc.readthedocs.io/en/latest/reference.html),
++  `boot-attempts`
++- [meta-rauc-community](https://github.com/rauc/meta-rauc-community),
++  `boot.cmd` in `meta-rauc-nxp` (0130875)
++- The limits are 1 - 0.05^(1/n) for n cuts without a failure. The missed write
++  is (1 - 1/3000)^1000.
+diff --git a/docs/decisions/README.md b/docs/decisions/README.md
+new file mode 100644
+index 0000000..6f05ea3
+--- /dev/null
++++ b/docs/decisions/README.md
+@@ -0,0 +1,24 @@
++# Decision records
++
++One page for each decision that is hard or expensive to change later: what was
++chosen, what else was possible, and what the choice costs.
++
++| ID | Decision | Status | Threats | Stage |
++| :--- | :--- | :--- | :--- | :--- |
++| [0001](0001-base-system.md) | Yocto 6.0, with every source pinned | Decided, built | T17, T19 | S1 |
++| [0002](0002-updates.md) | Updates replace the whole system, in two copies | Decided, not built | T9, T10, T11, T12, T17 | S3 |
++| [0003](0003-choice-of-copy.md) | The boot loader chooses the copy to start, not a script | Decided, not built | T11, T13, T14 | S3, S5 |
++| [0004](0004-device-key.md) | OP-TEE keeps the device key, behind PKCS#11 | Proposal | T14, T15, T16 | S7 |
++| [0005](0005-closed-module.md) | One module stays open, the other is closed for good | Decided, not done | T13, T14, T15 | S4, S5 |
++| [0006](0006-power-cuts.md) | Each weak moment gets its own power-cut campaign | Decided, bench simulated | T12 | S6 |
++
++Threats (T) and stages (S) are explained in the [threat model](../threat-model.md).
++
++## How to read them
++
++- The decisions come from the planning in December 2026. The comparison with
++  other options was written on 29 December 2026 from their documentation and
++  source code. None of the other options was built or measured here.
++- Decided does not mean proved. Only 0001 has been built.
++- When a decision changes, a new record replaces the old one, and both link to
++  each other.
