@@ -17,8 +17,8 @@ Two modules of the same type on one carrier board.
   signed chain has to start on it without a single error reported by the boot
   ROM (`hab_status`).
 - **The closed module** is used only after that. First the hash of the keys,
-  then the fuse that closes the chip. JTAG is switched off last, when the signed
-  chain has started on the closed chip.
+  then the fuse that closes the chip. JTAG is switched off last and completely
+  (`SJC_DISABLE`), when the signed chain has started on the closed chip.
 
 A statement about protection counts only if it was tested on the closed module.
 The open one shows that things work, not that they protect.
@@ -29,7 +29,8 @@ The open one shows that things work, not that they protect.
 - Its crypto block uses a fixed test key instead of the key of the chip.
   Encrypted data is then not tied to one device.
 - JTAG is open. The mode with a password does not work on this chip (NXP erratum
-  ERR052318), so the only choices are open and off.
+  ERR052318). Two fuses are left. "No Debug" blocks the processor and its memory
+  but may leave the boundary scan. `SJC_DISABLE` switches off all of JTAG.
 
 ## Options compared
 
@@ -70,3 +71,5 @@ The signature check of U-Boot has to be repaired first, see
   section on CAAM
 - [NXP AN4686](https://docs.nxp.com/bundle/AN4686/page/topics/secure_jtag.html),
   Secure JTAG
+- Toradex, [Secure Debug on NXP i.MX](https://github.com/toradex/meta-toradex-security/blob/wrynose/docs/README-secure-debug-sjc.md),
+  for what each fuse leaves open
