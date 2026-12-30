@@ -33,8 +33,8 @@ An FPGA board switches the power. Its design and its limits are in
   it completely in 7 of 10 cases.
 - **Single cuts never use up the attempts.** RAUC gives each copy three, and a
   complete start gives them back. Six interrupted starts in a row use up both
-  copies, and the seventh finds none left. Only a series shows what happens
-  then.
+  copies, and the seventh finds none left. What has to happen then is decided in
+  [0003](0003-choice-of-copy.md), and only a series shows whether it does.
 
 ## Options compared
 

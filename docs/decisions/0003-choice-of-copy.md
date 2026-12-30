@@ -1,7 +1,7 @@
 # 0003: The boot loader chooses the copy to start, not a script
 
-Status: decided, not built. Written on 29 December 2026. Threats: T11, T13, T14.
-Stage: S3 and S5.
+Status: decided, not built. Written on 29 December 2026, extended on 30 December
+2026. Threats: T11, T12, T13, T14. Stage: S3 and S5.
 
 ## Question
 
@@ -22,6 +22,12 @@ and with which settings. The signatures around it are then worth little.
   `BOOT_ORDER`, `BOOT_A_LEFT` and `BOOT_B_LEFT` (`CONFIG_ENV_WRITEABLE_LIST`).
   RAUC can still switch copies from Linux.
 - The signed code sets the kernel command line at every start.
+- When neither copy has an attempt left, both get their attempts back and the
+  device restarts. Otherwise six interrupted starts in a row stop a device whose
+  two copies are healthy. The script of the community layer has this rule. So
+  does the RAUC support in U-Boot (`CONFIG_BOOTMETH_RAUC_RESET_ALL_ZERO_TRIES`).
+  If both copies are really broken, the device keeps trying, which is no worse
+  than standing still.
 
 S3 still uses the script, so that updates can be tested early. S5 removes it.
 
@@ -59,6 +65,8 @@ in the protected area of an eMMC. To be decided before S5.
 - A changed command line in the stored environment has no effect.
 - After a power cut while the environment is saved the device still starts, see
   [0006](0006-power-cuts.md).
+- After six interrupted starts in a row the device still comes up, see the
+  series in [0006](0006-power-cuts.md).
 
 ## Look at it again when
 

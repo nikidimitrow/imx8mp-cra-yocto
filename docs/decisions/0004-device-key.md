@@ -1,7 +1,7 @@
 # 0004: OP-TEE keeps the device key, behind PKCS#11
 
-Status: proposal, to be decided before S7. Written on 29 December 2026.
-Threats: T14, T15, T16.
+Status: proposal, to be decided before S7. Written on 29 December 2026, updated
+on 30 December 2026. Threats: T14, T15, T16.
 
 ## Question
 
@@ -33,12 +33,18 @@ The key of the encrypted data partition is a separate question.
 
 - **The fix for CVE-2026-33317.** It concerns versions 3.13.0 to 4.10.0. The
   source used here is NXP's 4.10.0 and does not have the three fixes (99f40897,
-  checked on 29 December 2026). Version 4.11.0 of October 2026 has them.
+  checked on 29 December 2026). NXP's 4.11.0 has them (7fdd331b). It came into
+  the `wrynose` branch of `meta-freescale` on 24 December 2026, two days after
+  the commit pinned here. Moving that pin brings the fix.
 - **A real root key.** If the driver for the crypto block of the chip is off,
   OP-TEE encrypts with a key of zeros, the same in every device. In NXP's 4.10.0
-  the driver is on, in 4.11.0 of the project itself it is off
-  (`CFG_NXP_CAAM`). So the move that brings the fix can quietly remove the
-  protection. With `CFG_INSECURE=n` such a build should fail. To be tried.
+  and 4.11.0 the driver is on, in 4.11.0 of the project itself it is off
+  (`CFG_NXP_CAAM`). So the fix has to come from NXP's source. The original would
+  bring it too and quietly remove the protection.
+- **A build that fails when the key is missing.** Without the driver, NXP's
+  4.11.0 builds as if nothing were wrong. With `CFG_INSECURE=n` it stops with an
+  error, and with the driver on it still builds. Tried on 30 December 2026
+  outside Yocto, for `imx-mx8mpevk`. The setting is not in the build yet.
 - **A closed chip.** On an open one the crypto block uses a fixed test key, see
   [0005](0005-closed-module.md).
 
@@ -60,5 +66,6 @@ The key of the encrypted data partition is a separate question.
 - [OP-TEE documentation](https://optee.readthedocs.io/en/latest/), Secure
   Storage and PKCS#11
 - OP-TEE, `core/kernel/otp_stubs.c`, `mk/config.mk` and
-  `core/arch/arm/plat-imx/conf.mk`, in 4.11.0 and in NXP's 4.10.0
+  `core/arch/arm/plat-imx/conf.mk`, in 4.11.0 and in NXP's 4.10.0 and 4.11.0
+- meta-freescale, [upgrade to OP-TEE 4.11.0](https://github.com/Freescale/meta-freescale/commit/c6af7c5668fd897f6d42e97546e55bec9f9db4a1)
 - [CVE-2026-33317](https://nvd.nist.gov/vuln/detail/CVE-2026-33317)
