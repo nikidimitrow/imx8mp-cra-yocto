@@ -21,7 +21,7 @@ to a digest. Nothing changes until someone moves a pin.
 | **Yocto 6.0** | Fixes until April 2030. Has this board. Writes an SPDX 3.0 SBOM by default and can check it for CVEs | New. The boot loader recipe for this board did not build and had to be [fixed](https://github.com/Freescale/meta-freescale-3rdparty/pull/395) first. The RAUC layer does not name 6.0 as supported yet, not even in its branch for it |
 | Yocto 5.0 | Has this board. In use since April 2024 | Fixes only until April 2028. SPDX 2.2 by default. Its RAUC layer does not cover this board |
 | Debian | Security fixes arrive ready made | The boot chain and the kernel for this board would still have to be built, tracked and described separately |
-| Buildroot | One simple tree without layers | No configuration for this board, only for the evaluation board of NXP |
+| Buildroot | One simple tree without layers | No configuration for this board, only for others with the same chip |
 
 ## What it costs
 
